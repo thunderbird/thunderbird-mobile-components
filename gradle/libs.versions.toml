@@ -10,7 +10,7 @@
 # 3. Run the examples and check for any issues.
 
 [versions]
-androidGradlePlugin = "9.5.2"
+androidGradlePlugin = "9.5.3"
 androidXActivity = "1.13.0"
 androidXCompose = "1.11.3"
 assertk = "0.28.1"
@@ -26,7 +26,7 @@ composeMultiplatform = "1.12.2"
 jetbrainsComposeLifecycle = "2.11.0"
 konsist = "0.18.1"
 kotlinBom = "2.4.21"
-kotlinKsp = "2.3.13"
+kotlinKsp = "2.3.14"
 kotlinxCoroutines = "1.11.0"
 kotlinxCollectionsImmutable = "0.5.2"
 kotlinxDateTime = "0.8.0"
