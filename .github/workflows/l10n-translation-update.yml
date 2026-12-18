@@ -26,20 +26,22 @@ jobs:
       PR_BODY: |
         Automated translation update from the [Thunderbird Mobile Components l10n repository](https://github.com/thunderbird/thunderbird-mobile-components-l10n).
 
-        Translations are managed in [Weblate](https://hosted.weblate.org/) and retain their upstream history in the l10n repository.
+        Translations are managed in [Weblate](https://hosted.weblate.org/projects/thunderbird/thunderbird-mobile-components/) and retain their upstream history in the l10n repository.
       L10N_REMOTE: "https://github.com/thunderbird/thunderbird-mobile-components-l10n.git"
       L10N_BRANCH: main
       L10N_BASE_REVISION: 092f01a7ec31d2c64396f20db34387872a9fdc61
+      L10N_REVISION_TRAILER: L10n-Revision
 
     steps:
+      - name: Set l10n checkout path
+        run: echo "L10N_ROOT=$RUNNER_TEMP/thunderbird-mobile-components-l10n" >> "$GITHUB_ENV"
+
       - name: Checkout the repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Checkout l10n repository
-        env:
-          L10N_ROOT: ${{ runner.temp }}/thunderbird-mobile-components-l10n
         run: |
           set -euo pipefail
 
@@ -65,8 +67,6 @@ jobs:
           git checkout -B "$BRANCH_NAME" "origin/$BASE_BRANCH"
 
       - name: Export l10n changes
-        env:
-          L10N_ROOT: ${{ runner.temp }}/thunderbird-mobile-components-l10n
         run: |
           set -euo pipefail
 
@@ -88,17 +88,16 @@ jobs:
 
       - name: Build metadata
         if: steps.changes.outputs.has_changes == 'true'
-        env:
-          L10N_ROOT: ${{ runner.temp }}/thunderbird-mobile-components-l10n
         run: |
           set -euo pipefail
 
           l10n_revision="$(git -C "$L10N_ROOT" rev-parse HEAD)"
           previous_l10n_revision="$(
-            git log \
-              --format='%(trailers:key=L10n-Revision,valueonly)' \
-              "origin/$BASE_BRANCH" \
-              | sed -n '/./{p;q;}'
+            git log -1 \
+              --regexp-ignore-case \
+              --grep="^${L10N_REVISION_TRAILER}:" \
+              --format="%(trailers:key=${L10N_REVISION_TRAILER},valueonly)" \
+              "origin/$BASE_BRANCH"
           )"
           previous_l10n_revision="${previous_l10n_revision:-$L10N_BASE_REVISION}"
 
@@ -132,7 +131,7 @@ jobs:
 
           {
             printf '%s\n\n' "$COMMIT_MESSAGE"
-            printf 'L10n-Revision: %s\n' "$l10n_revision"
+            printf '%s: %s\n' "$L10N_REVISION_TRAILER" "$l10n_revision"
 
             if [ -s .git/l10n-coauthors.txt ]; then
               cat .git/l10n-coauthors.txt
